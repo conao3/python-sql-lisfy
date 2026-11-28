@@ -1,4 +1,8 @@
-# sql-lisfy
+<p align="center"><img src="docs/assets/banner.png" alt="sql-lisfy: Turns SQL queries into structured Lisp-like S-expressions" width="880"></p>
+<p align="center"><strong>Turns SQL queries into structured Lisp-like S-expressions</strong></p>
+<p align="center"><a href="https://github.com/conao3/python-sql-lisfy/stargazers"><img src="https://img.shields.io/github/stars/conao3/python-sql-lisfy?style=flat" alt="GitHub stars"></a></p>
+<p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#features">Features</a> | <a href="#license">License</a></p>
+<h1>sql-lisfy</h1>
 
 A SQL parser that transforms SQL queries into structured S-expression representations.
 
