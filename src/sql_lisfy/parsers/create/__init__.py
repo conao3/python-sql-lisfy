@@ -2,9 +2,7 @@ from __future__ import annotations
 
 import more_itertools
 
-from ... import types
-
-from ... import parser_subr
+from ... import parser_subr, types
 from . import table
 
 TOKENS = ['CREATE']

@@ -1,17 +1,14 @@
 from __future__ import annotations
 
-from typing import Optional
-
 import more_itertools
 
-from . import types
-from . import parsers
+from . import parsers, types
 
 
 def read(
     input_stream: more_itertools.peekable[types.Token],
     eof_error_p: bool = True,
-    eof_value: Optional[types.Statement] = None,
+    eof_value: types.Statement | None = None,
     recursive_p: bool = False,
 ) -> types.Statement:
     peek = input_stream.peek(None)

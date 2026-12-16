@@ -2,11 +2,8 @@ from __future__ import annotations
 
 import more_itertools
 
-from .. import types
-
-from .. import parser_subr
-from . import select
-from . import create
+from .. import parser_subr, types
+from . import create, select
 
 
 def read(input_stream: more_itertools.peekable[types.Token]) -> types.Statement:

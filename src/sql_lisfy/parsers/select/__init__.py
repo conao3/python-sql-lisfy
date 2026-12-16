@@ -3,7 +3,6 @@ from __future__ import annotations
 import more_itertools
 
 from ... import types
-
 from . import index_
 
 TOKENS = ['SELECT']

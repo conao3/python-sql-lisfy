@@ -1,36 +1,63 @@
-from typing import Optional
+from collections.abc import Iterator
 
 import more_itertools
 
-from . import lexer
-from . import parser
-from . import types
+from . import lexer, parser, types
 
 
-def read(arg: str) -> Optional[str]:
-    stream = more_itertools.peekable(arg)
-    res = lexer.read(stream, eof_error_p=False, eof_value=[], recursive_p=False)
-    if res == []:
+def _split_statements(sql: str) -> Iterator[list[types.Token]]:
+    statement: list[types.Token] = []
+    for token in lexer.read(more_itertools.peekable(sql)):
+        if token.name == ';':
+            if statement:
+                yield statement
+                statement = []
+        else:
+            statement.append(token)
+    if statement:
+        yield statement
+
+
+def _parse_statement(tokens: list[types.Token]) -> types.Statement:
+    stream = more_itertools.peekable(tokens)
+    result = parser.read(stream)
+    extra = stream.peek(None)
+    if extra is not None:
+        raise types.ParserError(f'Unexpected token after {result.name}: {extra.name!r}')
+    return result
+
+
+def parse_many(sql: str) -> list[types.Statement]:
+    """Parse semicolon-separated statements without executing them."""
+    results: list[types.Statement] = []
+    for index, tokens in enumerate(_split_statements(sql), start=1):
+        try:
+            results.append(_parse_statement(tokens))
+        except types.ParserError as error:
+            raise types.ParserError(f'Statement {index}: {error}') from error
+    return results
+
+
+def read(arg: str) -> str | None:
+    statements = _split_statements(arg)
+    tokens = next(statements, None)
+    if tokens is None:
         return None
+    if next(statements, None) is not None:
+        raise types.ParserError('Expected one statement; use parse_many() for a SQL script')
 
-    token_stream = more_itertools.peekable(res)
-    eof_statement = types.Statement(name='EOF', args={})
-    parser_res = parser.read(token_stream, eof_error_p=False, eof_value=eof_statement, recursive_p=False)
-    if parser_res == eof_statement:
-        return None
-
-    return str(parser_res)
+    return str(_parse_statement(tokens))
 
 
-def eval(arg: Optional[str]) -> Optional[str]:
+def eval(arg: str | None) -> str | None:
     if arg:
         return arg
 
 
-def print(arg: Optional[str]) -> Optional[str]:
+def print(arg: str | None) -> str | None:
     if arg:
         return arg
 
 
-def rep(arg: str) -> Optional[str]:
+def rep(arg: str) -> str | None:
     return print(eval(read(arg)))
