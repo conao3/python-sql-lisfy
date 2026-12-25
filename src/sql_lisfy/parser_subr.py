@@ -90,7 +90,7 @@ def read_expr_column_reference(
     peek = input_stream.peek(None)
     if allow_atoms and peek is not None:
         atom = peek.name
-        if atom == '*' or atom.startswith("'") or is_unsigned_integer(atom):
+        if atom.startswith("'") or is_unsigned_integer(atom):
             next(input_stream)
             # Keep the original representation for literals, including dotted decimals.
             args = {'columnname': atom}

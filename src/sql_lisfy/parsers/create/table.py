@@ -8,8 +8,8 @@ from ... import parser_subr, types
 
 TOKENS = ['TABLE']
 _KEYWORDS = {
-    'CHECK', 'CONSTRAINT', 'CREATE', 'DEFAULT', 'EXISTS', 'FOREIGN', 'IF', 'KEY',
-    'NOT', 'NULL', 'PRIMARY', 'REFERENCES', 'SELECT', 'TABLE', 'UNIQUE',
+    'CHECK', 'CONSTRAINT', 'CREATE', 'DEFAULT', 'FOREIGN', 'LIKE', 'NOT', 'NULL',
+    'PRIMARY', 'REFERENCES', 'SELECT', 'TABLE', 'UNIQUE',
 }
 
 

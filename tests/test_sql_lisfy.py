@@ -84,6 +84,17 @@ class ParseTests(unittest.TestCase):
             ],
         )
 
+    def test_bare_and_qualified_wildcards(self):
+        stmt, = rep.parse_many('SELECT DISTINCT ON (u.*) *, u.* AS x FROM users AS u')
+        self.assertEqual(
+            [exp.args for exp in stmt.args['distinct_on']],
+            [{'correlation': 'u', 'columnname': '*'}],
+        )
+        self.assertEqual(
+            [exp.args for exp in stmt.args['select_list']],
+            [{'columnname': '*'}, {'correlation': 'u', 'columnname': '*', 'alias': 'x'}],
+        )
+
     def test_malformed_selects_raise_parser_error(self):
         for sql in (
             'SELECT', 'SELECT FROM users', 'SELECT id,', 'SELECT id, FROM users',
@@ -94,6 +105,7 @@ class ParseTests(unittest.TestCase):
             'SELECT id FROM', 'SELECT id FROM table_name,', "SELECT id FROM 'a'",
             'SELECT id FROM table_name AS', 'SELECT id FROM table_name.*',
             'SELECT 2.foo', 'SELECT id + 1', 'SELECT id another',
+            'SELECT * AS x', 'SELECT id, * AS x FROM users', 'SELECT DISTINCT ON (*) id',
         ):
             with self.subTest(sql=sql), self.assertRaises(ParserError):
                 rep.rep(sql)
@@ -145,6 +157,21 @@ class ParseTests(unittest.TestCase):
         ):
             with self.subTest(sql=sql), self.assertRaises(ParserError):
                 rep.rep(sql)
+
+    def test_create_table_rejects_like_clauses(self):
+        for sql in (
+            'CREATE TABLE t (LIKE other)', 'CREATE TABLE t (id INT, like public.other)',
+        ):
+            with self.subTest(sql=sql), self.assertRaisesRegex(ParserError, '(?i)like'):
+                rep.parse_many(sql)
+
+        stmt, = rep.parse_many('CREATE TABLE t ("like" INT)')
+        self.assertEqual(stmt.args['columns'], [{'name': '"like"', 'type': 'INT'}])
+
+    def test_create_table_accepts_non_reserved_keywords_as_names(self):
+        stmt, = rep.parse_many('CREATE TABLE IF NOT EXISTS key (key TEXT, if INT, exists INT)')
+        self.assertEqual(stmt.args['table'], 'key')
+        self.assertEqual([column['name'] for column in stmt.args['columns']], ['key', 'if', 'exists'])
 
     def test_script_splitting_preserves_quotes_and_skips_empty_statements(self):
         statements = rep.parse_many(

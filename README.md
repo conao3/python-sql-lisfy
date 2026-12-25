@@ -96,7 +96,8 @@ rather than returning just the first one.
   identifiers, `--` line comments, and nested `/* ... */` block comments.
 
 This is not a full SQL parser. Clauses such as `WHERE`, `JOIN`,
-and `ORDER BY`, general expressions, and table constraints are not supported.
+`ORDER BY`, and `LIKE` in `CREATE TABLE` are not supported. Neither are
+general expressions and table constraints.
 
 ## Development
 

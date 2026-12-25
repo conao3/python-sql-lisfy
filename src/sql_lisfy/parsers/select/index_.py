@@ -50,8 +50,12 @@ def _read_alias(input_stream: more_itertools.peekable[types.Token], exp: types.E
 def read_select_list(input_stream: more_itertools.peekable[types.Token], args: dict[str, Any]) -> None:
     res: list[types.Expression] = []
     while True:
-        exp = parser_subr.read_expr(input_stream, reserved=_EXPRESSION_KEYWORDS)
-        _read_alias(input_stream, exp)
+        if parser_subr.expect_token(input_stream, '*'):
+            # A bare wildcard is a select item, not an expression, so it takes no alias.
+            exp = types.Expression(name='COLUMN REFERENCE', args={'columnname': '*'})
+        else:
+            exp = parser_subr.read_expr(input_stream, reserved=_EXPRESSION_KEYWORDS)
+            _read_alias(input_stream, exp)
         res.append(exp)
 
         if not parser_subr.expect_token(input_stream, ','):
