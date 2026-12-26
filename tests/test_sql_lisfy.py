@@ -110,6 +110,29 @@ class ParseTests(unittest.TestCase):
             with self.subTest(sql=sql), self.assertRaises(ParserError):
                 rep.rep(sql)
 
+    def test_rejects_gaps_inside_parameters_and_decimals(self):
+        for atom in (
+            '$ 1', '$/*gap*/1', '$--x\n1', '1 .2', '1. 2', '1.--x\n2', '1 /* gap */ . 2',
+        ):
+            for sql in (f'SELECT {atom}', f'SELECT DISTINCT ON ({atom}) id'):
+                with self.subTest(sql=sql), self.assertRaisesRegex(ParserError, 'after \\$|decimal'):
+                    rep.parse_many(sql)
+
+    def test_gaps_around_name_qualifiers_are_allowed(self):
+        self.assertEqual(
+            rep.parse_many('SELECT t . id, t/**/.* FROM s . t; CREATE TABLE s . t (id INT)'),
+            rep.parse_many('SELECT t.id, t.* FROM s.t; CREATE TABLE s.t (id INT)'),
+        )
+
+    def test_leading_line_comments(self):
+        expected = rep.parse_many("SELECT '--x'")
+        for header in ('--', '--a\r', '--a\r\n--b\n', '--a;\n\n--b\n', '--/*\n/*--*/'):
+            with self.subTest(header=header):
+                self.assertEqual(rep.parse_many(f"{header}\nSELECT '--x'"), expected)
+        self.assertEqual(rep.parse_many('--a\n--b'), [])
+        with self.assertRaisesRegex(ParserError, 'Statement 2:'):
+            rep.parse_many('--a;\n--b;\nSELECT id; SELECT')
+
     def test_rejects_unsupported_clauses_instead_of_truncating(self):
         for sql, unexpected in (
             ('SELECT id FROM users WHERE id', 'WHERE'),

@@ -103,24 +103,35 @@ macro_handler: dict[str, Callable[[more_itertools.peekable[str]], types.Token]] 
 }
 
 
+def _read_with_gaps(input_stream: more_itertools.peekable[str]) -> tuple[list[types.Token], set[int]]:
+    """Return tokens and the indexes of those preceded by whitespace or a comment."""
+    res: list[types.Token] = []
+    gaps: set[int] = set()
+
+    while True:
+        peek = input_stream.peek(None)
+        if peek is None:
+            return res, gaps
+
+        if peek.isspace():
+            subr.reader.skip_whitespace(input_stream)
+            gaps.add(len(res))
+            continue
+
+        kind = _comment_kind(input_stream)
+        if kind is not None:
+            _skip_comment(input_stream, kind)
+            gaps.add(len(res))
+            continue
+
+        handler = macro_handler.get(peek, read_token)
+        res.append(handler(input_stream))
+
+
 def read(
     input_stream: more_itertools.peekable[str],
     eof_error_p: bool = True,
     eof_value: list[types.Token] | None = None,
     recursive_p: bool = False,
 ) -> list[types.Token]:
-    res: list[types.Token] = []
-
-    while True:
-        subr.reader.skip_whitespace(input_stream)
-        peek = input_stream.peek(None)
-        if peek is None:
-            return res
-
-        kind = _comment_kind(input_stream)
-        if kind is not None:
-            _skip_comment(input_stream, kind)
-            continue
-
-        handler = macro_handler.get(peek, read_token)
-        res.append(handler(input_stream))
+    return _read_with_gaps(input_stream)[0]
