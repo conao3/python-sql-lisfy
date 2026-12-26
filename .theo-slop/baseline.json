@@ -1,0 +1,42 @@
+{
+  "base": "2f7c81fab73a6222683794730351f9c9d3d1c5c6",
+  "environment": "Codex Cloud Linux x86_64",
+  "python": "3.12.14",
+  "dependencies": {
+    "annotated-types": "0.8.0",
+    "more-itertools": "11.2.1",
+    "pydantic": "2.14.4",
+    "pydantic-core": "2.50.5",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.5"
+  },
+  "command": "PYTHONPATH=src python -m unittest discover -s tests -v",
+  "tests_per_run": 21,
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "failures": 0,
+  "observed_flakes": 0,
+  "wall_ns_including_process_startup": [
+    2451368162,
+    2045918064,
+    1642084930,
+    1633073515,
+    2523215649,
+    1612439163,
+    1854199792,
+    1356207186,
+    1195234785,
+    1135081223
+  ],
+  "median_ns": 1637579222.5
+}

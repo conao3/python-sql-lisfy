@@ -1,0 +1,103 @@
+sql-lisfy = sql_lisfy.__main__:main
+python -m sql_lisfy [--batch]
+
+[src/sql_lisfy/__init__.py]
+
+[src/sql_lisfy/__main__.py]
+def main(argv: Sequence[str] | None=None) -> int
+
+[src/sql_lisfy/lexer.py]
+TERMINATING_MACRO_CHARS_ = ' "\'()[].,$:;'
+OP_CHARS = '+-*/<>=~!@#%^&|`?'
+TERMINATING_MACRO_CHARS = TERMINATING_MACRO_CHARS_ + OP_CHARS
+def read_quote(input_stream: more_itertools.peekable[str]) -> types.Token
+def read_double_quote(input_stream: more_itertools.peekable[str]) -> types.Token
+def read_single_token(input_stream: more_itertools.peekable[str]) -> types.Token
+def read_token(input_stream: more_itertools.peekable[str]) -> types.Token
+def read_op(input_stream: more_itertools.peekable[str]) -> types.Token
+macro_handler: dict[str, Callable[[more_itertools.peekable[str]], types.Token]] = {**dict.fromkeys(OP_CHARS, read_op), **dict.fromkeys('()[].,$:;', read_single_token), '"': read_double_quote, "'": read_quote}
+def read(input_stream: more_itertools.peekable[str], eof_error_p: bool=True, eof_value: list[types.Token] | None=None, recursive_p: bool=False) -> list[types.Token]
+
+[src/sql_lisfy/parser.py]
+def read(input_stream: more_itertools.peekable[types.Token], eof_error_p: bool=True, eof_value: types.Statement | None=None, recursive_p: bool=False) -> types.Statement
+
+[src/sql_lisfy/parser_subr.py]
+def ensure_token(input_stream: more_itertools.peekable[types.Token], ensure: str) -> types.Token
+def peek_expect_token(input_stream: more_itertools.peekable[types.Token], expect: str | Collection[str], allow_eof: bool=False) -> bool
+def expect_token(input_stream: more_itertools.peekable[types.Token], expect: str | Collection[str], allow_eof: bool=False) -> bool
+def expect_eof(input_stream: more_itertools.peekable[types.Token]) -> bool
+def read_identifier(input_stream: more_itertools.peekable[types.Token], label: str='identifier', *, reserved: Collection[str]=()) -> str
+def is_unsigned_integer(name: str) -> bool
+def read_expr_positional_parameter(input_stream: more_itertools.peekable[types.Token]) -> types.Expression
+def read_expr_column_reference(input_stream: more_itertools.peekable[types.Token], *, reserved: Collection[str]=(), allow_atoms: bool=True) -> types.Expression
+def read_expr(input_stream: more_itertools.peekable[types.Token], *, reserved: Collection[str]=()) -> types.Expression
+def read_expr_list(input_stream: more_itertools.peekable[types.Token], *, reserved: Collection[str]=()) -> list[types.Expression]
+
+[src/sql_lisfy/parsers/__init__.py]
+def read(input_stream: more_itertools.peekable[types.Token]) -> types.Statement
+
+[src/sql_lisfy/parsers/create/__init__.py]
+TOKENS = ['CREATE']
+def read(input_stream: more_itertools.peekable[types.Token]) -> types.Statement
+
+[src/sql_lisfy/parsers/create/table.py]
+TOKENS = ['TABLE']
+def read(input_stream: more_itertools.peekable[types.Token]) -> types.Statement
+
+[src/sql_lisfy/parsers/select/__init__.py]
+TOKENS = ['SELECT']
+def read(input_stream: more_itertools.peekable[types.Token]) -> types.Statement
+
+[src/sql_lisfy/parsers/select/index_.py]
+TOKENS = []
+RESERVED_KEYWORDS = ['WITH', 'SELECT', 'FROM', 'WHERE', 'GROUP', 'HAVING', 'WINDOW', 'UNION', 'INTERSECT', 'EXCEPT', 'ORDER', 'LIMIT', 'OFFSET', 'FETCH', 'FOR']
+def read_all_distinct(input_stream: more_itertools.peekable[types.Token], args: dict[str, Any]) -> None
+def read_select_list(input_stream: more_itertools.peekable[types.Token], args: dict[str, Any]) -> None
+def read_from_item(input_stream: more_itertools.peekable[types.Token]) -> types.Expression
+def read_from(input_stream: more_itertools.peekable[types.Token], args: dict[str, Any]) -> None
+def read(input_stream: more_itertools.peekable[types.Token]) -> types.Statement
+
+[src/sql_lisfy/rep.py]
+def parse_many(sql: str) -> list[types.Statement]
+def read(arg: str) -> str | None
+def eval(arg: str | None) -> str | None
+def print(arg: str | None) -> str | None
+def rep(arg: str) -> str | None
+
+[src/sql_lisfy/subr/__init__.py]
+from . import itertools as itertools
+from . import reader as reader
+from . import subr as subr
+
+[src/sql_lisfy/subr/itertools.py]
+T = typing.TypeVar('T')
+def takewhile_inclusive(pred: Callable[[T], bool], peekable: more_itertools.peekable[T]) -> Iterable[T]
+
+[src/sql_lisfy/subr/reader.py]
+def skip_whitespace(input_stream: more_itertools.peekable[str]) -> None
+def read_char(input_stream: more_itertools.peekable[str], eof_error_p: bool=True, eof_value: str | None=None, recursive_p: bool=False) -> str
+def skip_whitespace_and_ensure(input_stream: more_itertools.peekable[str], expected: str) -> None
+def ensure_char(ensure: str, input_stream: more_itertools.peekable[str], eof_error_p: bool=True, recursive_p: bool=False) -> None
+def peek_char(peek_type: None | Literal[True] | str, input_stream: more_itertools.peekable[str], eof_error_p: bool=True, eof_value: str | None=None, recursive_p: bool=False) -> str
+
+[src/sql_lisfy/subr/subr.py]
+T = typing.TypeVar('T')
+def trap(fn: Callable[[], T]) -> tuple[T, None] | tuple[None, Exception]
+
+[src/sql_lisfy/types.py]
+class LisfyError(Exception):
+    pass
+class LexerError(LisfyError):
+    pass
+class ParserError(LisfyError):
+    pass
+class EvalError(LisfyError):
+    pass
+class Token(pydantic.BaseModel):
+    name: str
+class Expression(pydantic.BaseModel):
+    name: str
+    args: dict[str, Any]
+class Statement(pydantic.BaseModel):
+    name: str
+    args: dict[str, Any]

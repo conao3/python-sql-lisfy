@@ -1,0 +1,53 @@
+{
+  "scope": "16 source files under src/sql_lisfy and tests/test_sql_lisfy.py, read in full",
+  "stage": "Stage 1 review only",
+  "negative_checks": [
+    "No unconditional passes or vacuous assertions among 21 tests. CLI tests assert captured process behavior.",
+    "No fixed sleeps or victim sleeps. The CLI subprocess timeout is a guard.",
+    "No redundant explanatory comments. Literal representation and wildcard comments explain grammar and compatibility."
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "category": "bug",
+      "location": "parser_subr.py:76-81",
+      "evidence": "SELECT $ 1 and SELECT $/*gap*/1 both yield parameter 1. The lexer discards separators before the parser checks the number. Require adjacent digits for a positional parameter."
+    },
+    {
+      "id": 2,
+      "category": "bug",
+      "location": "parser_subr.py:94-102",
+      "evidence": "SELECT 1 /* gap */ . 2 yields the same decimal model as SELECT 1.2. Preserve token positions to distinguish separated digits and punctuation."
+    },
+    {
+      "id": 3,
+      "category": "redundant wrappers",
+      "location": "rep.py:52-63",
+      "evidence": "eval and print both return truthy input unchanged and otherwise return None. read yields either a nonempty model string or None, so both calls in rep are identities on its output. Direct calls with an empty string still need separate consideration."
+    },
+    {
+      "id": 4,
+      "category": "unused metadata",
+      "location": "parsers/{create/__init__,create/table,select/__init__,select/index_}.py:8-9",
+      "evidence": "Four TOKENS lists have no readers. Dispatch matches SELECT, CREATE and TABLE directly with expect_token."
+    },
+    {
+      "id": 5,
+      "category": "unused options",
+      "location": "lexer.py:104-126, parser.py:8-25, subr/reader.py:16-32,67-115",
+      "evidence": "lexer.read ignores eof_error_p, eof_value and recursive_p. parser.read, read_char and peek_char ignore recursive_p. Keyword callers can still depend on these signatures."
+    },
+    {
+      "id": 6,
+      "category": "unused helpers",
+      "location": "parser_subr.py:48, subr/itertools.py:11, subr/subr.py:5, subr/reader.py:35-115, types.py:19",
+      "evidence": "No production or test entry point calls expect_eof, takewhile_inclusive, trap, skip_whitespace_and_ensure or ensure_char, or raises EvalError. Only ensure_char calls peek_char. The subr package exposes these modules."
+    },
+    {
+      "id": 7,
+      "category": "duplicated guard",
+      "location": "parser.py:14-25, parsers/__init__.py:10-14",
+      "evidence": "parser.read handles EOF before delegating to parsers.read on the same unconsumed stream. The second EOF check is unreachable through that path. Direct parsers.read calls still require a guard."
+    }
+  ]
+}
